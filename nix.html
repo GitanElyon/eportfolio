@@ -3,19 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nix</title>
+  <title>NixOS Configuration — Gitan Mandell</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Artifact 3: NixOS Config</h1>
+  <h1>Artifact 3: NixOS Configuration</h1>
 
-  <h2>Notable Config Items</h2>
-  <h3>Home Manager</h3>
-  <h3>Flakes</h3>
-  <h3>Misc</h3>
-  <p>Talking about individual stuff with minor code snippets about things like DnsCrypt Proxy, Agenix, and whatnot.</p>
-  
+  <p>My laptop runs on a <strong>NixOS configuration</strong> I maintain myself, meaning the entire system is described in code rather than set up by hand. If my drive failed tomorrow, I could reinstall from that code and get the exact same machine back.</p>
 
+  <p>That idea of declaring what you want instead of manually building it is the core concept here, and my config is just one example of it in practice.</p>
+
+  <h2>The Concept: A System You Can Rebuild</h2>
+
+  <p>On most Linux systems you install things over time until the system holds a bunch of changes only you remember. NixOS flips that: you write down what the system <em>should</em> be, and Nix builds it. Everything is versioned, so you can roll back, share it, or copy it to another machine.</p>
+
+  <p>For example, my system pins its packages with a <strong>flake</strong> — essentially a lockfile for my whole OS. It says "use this exact version of nixpkgs, plus my tools," so updates are intentional rather than accidental.</p>
+
+  <h2>Example: Separating the System from Myself</h2>
+
+  <p>One idea Nix encourages is keeping the <em>machine</em> and the <em>user</em> separate. My config does this with <strong>Home Manager</strong>: the system handles hardware, networking, and services, while a separate user file manages my apps and dotfiles (terminal, editor, window manager).</p>
+
+  <p>Conceptually, this means my personal environment is portable. I could keep my dotfiles and drop them onto a completely different NixOS machine without touching its system setup.</p>
+
+  <h2>Example: Stating Intent, Not Steps</h2>
+
+  <p>My favorite example is DNS. Instead of a checklist (install this, edit that file, restart this service), my config just states the intent: <em>"all DNS must go through an encrypted, anonymized proxy."</em></p>
+
+  <p>Nix then enforces that intent: it enables <code>dnscrypt-proxy</code>, points the system at localhost for DNS, and locks the resolver file so nothing else can quietly change it. The same pattern covers secrets (stored encrypted with Agenix and decrypted only at boot) and hardware tweaks like power and Wi-Fi settings.</p>
+
+  <h2>What I Learned</h2>
+
+  <p>Maintaining this taught me to think in <strong>systems, not machines</strong>. When DNS, boot, and power are all declared in one place, you start to see how they depend on each other like needing hardcoded IPs for time-sync because encrypted DNS needs correct time to work.</p>
+
+  <p>That way of thinking carries into my security work at Ridgeback and my freelance builds: define the desired state, make it reproducible, and let the tooling guarantee it.</p>
+
+  <br>
   <a href="index.html">back</a>
-
 </body>
 </html>

@@ -3,16 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ridgeback</title>
+  <title>Ridgeback Network Defense — Gitan Mandell</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>Artifact 4: Ridgeback Network Defense</h1>
-  <p>Ridgeback Network Defense is the company at which I currently work</p>
 
+  <p><strong>Ridgeback Network Defense</strong> (<a href="https://ridgebacknet.com">ridgebacknet.com</a>) is the Baltimore, MD cybersecurity company where I currently work as a Systems Security Engineer (April 2026 – Present). Founded in 2014, Ridgeback builds what it calls the first Intruder Expulsion System: instead of just alerting on suspicious behavior, it engages network discovery at first contact and imposes consequence before an attacker can move laterally.</p>
 
-  
+  <h2>What the Company Does</h2>
+  <p>The core idea is simple: to find anything on a network, an intruder has to probe the address space. Ridgeback holds the unassigned space, so every probe becomes contact with the defense. Your policy decides the response in advance: hold the connection, freeze the process, or isolate the host with no probabilistic judgment during the attack and no false positives to chase.</p>
 
+  <h2>What I Do There</h2>
+  <p>Per my resume, my work is Rust systems engineering on production security tooling:</p>
+  <ul>
+    <li>Build Rust-based network security tooling on a Tauri + cloud architecture to detect and prevent infrastructure threats.</li>
+    <li>Author logic-based access-control constraints in Scryer Prolog, enabling verifiable authorization checks that eliminate classes of logic vulnerabilities.</li>
+    <li>Optimize Rust systems code for performance and memory safety in production security workloads.</li>
+  </ul>
+  <p>This builds directly on my earlier roles Python backends at Gulp Data, CI/CD and perf work at Mind Over Machines, Rust + Dioxus desktop UIs at NexSys, and lots of freelance--now applied to high-consequence networks.</p>
+
+  <h2>What I Learned</h2>
+  <p>Ridgeback is where my academic interests meet production reality. My coursework and research (computational geometry publication, Nix-based reproducible environments, low-latency Rust) prepared me for the performance and correctness side, but working on active defense taught me the policy side: responses must be decided <em>before</em> the attack, formally verifiable, and cheap to enforce at machine speed.</p>
+
+  <p>Writing authorization logic in Prolog especially changed how I think about APIs. At the low level there are no buttons to design, but as I note in my reflection, you still owe users ergonomics. In this case here the "users" are policies and analysts, and a clean logic surface is what keeps a security guarantee actually usable.</p>
+
+  <br>
   <a href="index.html">back</a>
-
 </body>
 </html>

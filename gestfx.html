@@ -3,18 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GestFX</title>
+  <title>GestFX — Gitan Mandell</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Artifact 5: GestFX</h1>
-  <p>GestFX (Gesture Effects) reads your camera input and renders live visuals on screen from your hand gestures — vectors you stretch between two pinches, arrays you pull apart with flat palms, stacks you lift, shapes you size with your fingers, and free-draw strokes and more to come.</p>
+  <h1>Artifact 5: GestFX (Gesture Effects)</h1>
 
+  <p><strong>GestFX (Gesture Effects)</strong> reads your camera input and renders live visuals on screen from your hand gestures — vectors you stretch between two pinches, arrays you pull apart with flat palms, stacks you lift, shapes you size with your fingers, and free-draw strokes.</p>
 
-  <p>Its something I'm in the very early stages of working on, and I plan to expand it much more in the future.</p>
+  <p>It is 100% Rust with no Python. I started it as a way to branch out from backend work into real-time computer vision and ML, and it is still in the early stages — right now the two-hand pinch (Vector) is the tuned, live gesture, with the others parked in code behind a single flag while I refine pinch detection.</p>
 
-  
+  <p>Source: <a href="https://github.com/GitanElyon/gestfx">github.com/GitanElyon/gestfx</a></p>
 
+  <p>Tracking uses two ONNX graphs (BlazePalm detection + hand-landmark, ~15 MB total) run through <code>ort</code>, with all palms batched in one inference run. No gesture-classifier model — Vector, Array, and Stack are two-hand spatial relationships, so <code>src/gestures.rs</code> classifies them from raw landmarks with scale-invariant geometry (thresholds relative to hand size, so distance from camera doesn't break detection).</p>
+
+  <h2>Gestures (planned)</h2>
+  <table>
+    <tr><th>Gesture</th><th>How</th><th>Visual</th></tr>
+    <tr><td><strong>Vector</strong></td><td>Pinch thumb + index on both hands, spread apart</td><td>Line stretched between pinch points</td></tr>
+    <tr><td><strong>Array</strong></td><td>Two flat vertical palms, spread horizontally</td><td>Line between palms</td></tr>
+    <tr><td><strong>Stack</strong></td><td>Two flat horizontal palms, spread vertically</td><td>Line between palms</td></tr>
+    <tr><td><strong>Shapes</strong></td><td>Fingertip pinch to size an object</td><td>Pinch-point marker</td></tr>
+    <tr><td><strong>Free Draw</strong></td><td>Index + middle together, others curled</td><td>Pen dot at fingertip</td></tr>
+  </table>
+
+  <h2>Using It</h2>
+  <p>Bare <code>cargo run</code> does nothing by design; everything needs a flag:</p>
+  <pre><code>cargo run -- --preview -m -d        # debug camera display
+cargo run -- --virtual /dev/videoN  # virtual cam for Zoom/Discord/Teams</code></pre>
+  <p>The virtual camera writes annotated YUYV frames to a <code>v4l2loopback</code> device (the same module declared in my NixOS config), so GestFX output can be picked as a real webcam in call apps. Both modes show a per-stage timing breakdown (<code>cap / track / ov / wr</code>) so a slow frame budget is visible, not guesswork.</p>
+
+  <h2>What I Learned</h2>
+  <p>This is my first real ML/vision system: decoding SSD anchors and NMS, cropping rotated regions of interest, batching inference, and keeping per-frame pixel work fast enough for release builds (dev-profile loops are ~5–10x slower). It has 19 tests covering gestures, anchors, NMS, YUYV conversion, and overlay drawing.</p>
+
+  <p>Professionally it is a detour from low-level security work, but that's kind of the point, it reminds me why I started CS. As I wrote in my reflection, seeing your webcam render live skeleton dots over your own hands in real time is just damn cool. The systems skills still transfer: real-time budgets, Nix dev shells for reproducible builds, and a clean CLI/plugin-style architecture.</p>
+
+  <h2>Next Steps</h2>
+  <ul>
+    <li>Transparent fullscreen overlay for local use without a call app</li>
+    <li>Shape classification (rectangle / triangle / circle from fingertip hull)</li>
+    <li>Free-draw trail + persistence, and wiring the clutch gesture to the virtual output</li>
+    <li>Config file for thresholds, camera, and model paths</li>
+  </ul>
+
+  <p>Notice: Several of these changes are in heavy development and may not be pushed to my github by the time you are reading this.</p>
+
+  <br>
   <a href="index.html">back</a>
-
 </body>
 </html>
