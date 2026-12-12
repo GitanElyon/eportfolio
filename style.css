@@ -142,6 +142,16 @@ iframe {
   box-shadow: 0 0 24px rgba(255, 255, 255, 0.1);
 }
 
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  background: #000;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.1);
+}
+
 /* Images — profile + single large artifact image in margin of first paragraph */
 .profile-photo {
   width: 180px;
@@ -182,6 +192,28 @@ iframe {
 
 .artifact-image--plain img {
   filter: none;
+}
+
+/* Full-width screenshots with a caption, placed in the body of a page */
+.screenshot {
+  margin: 1.5rem auto;
+  text-align: center;
+}
+
+.screenshot img {
+  display: block;
+  margin: 0 auto;
+}
+
+.screenshot figcaption {
+  color: var(--faint);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* Portrait screenshots (e.g. an app window) shouldn't stretch full-width */
+.screenshot--portrait img {
+  width: 360px;
 }
 
 @media (max-width: 600px) {

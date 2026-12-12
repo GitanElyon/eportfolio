@@ -14,11 +14,19 @@
     <p><strong>GestFX (Gesture Effects)</strong> reads your camera input and renders live visuals on screen from your hand gestures — vectors you stretch between two pinches, arrays you pull apart with flat palms, stacks you lift, shapes you size with your fingers, and free-draw strokes.</p>
   </div>
 
-  <p>It is 100% Rust with no Python. I started it as a way to branch out from backend work into real-time computer vision and ML, and it is still in the early stages — right now the two-hand pinch (Vector) is the tuned, live gesture, with the others parked in code behind a single flag while I refine pinch detection.</p>
+  <p>It is written entirely in Rust — a programming language known for being fast — with no Python. I started it as a way to branch out from backend work into live computer vision and machine learning (teaching a program to "see" through a webcam). It is still in the early stages: right now the two-hand pinch (Vector) is the one polished, working gesture, and the others are written but switched off while I improve telling a pinch — thumb touching index finger — apart from fingers held open.</p>
+
+  <figure class="screenshot">
+    <img src="2026-12-11-183506_hyprshot.png" alt="Webcam view of GestFX running: a person holding both hands up, with blue and red dots mapped over each hand and a white line drawn between the thumb-and-index pinches on both hands">
+    <figcaption>GestFX running live. The dots are points the program maps onto each hand (knuckles, fingertips, wrist), and the white line is the Vector gesture stretched between the pinch on each hand.</figcaption>
+  </figure>
 
   <p>Source: <a href="https://github.com/GitanElyon/gestfx">github.com/GitanElyon/gestfx</a></p>
 
-  <p>Tracking uses two ONNX graphs (BlazePalm detection + hand-landmark, ~15 MB total) run through <code>ort</code>, with all palms batched in one inference run. No gesture-classifier model — Vector, Array, and Stack are two-hand spatial relationships, so <code>src/gestures.rs</code> classifies them from raw landmarks with scale-invariant geometry (thresholds relative to hand size, so distance from camera doesn't break detection).</p>
+  <h2>How It Works, in Short</h2>
+  <p>For every camera frame — each still picture that makes up the video — the program first has to find the hands and map those dots onto them. It does that with two small pre-trained AI models (~15 MB total): the first finds where a palm is in the picture, and the second maps the points on the fingers and hand. <strong>ONNX</strong> is simply a common file format for sharing models like these, and <code>ort</code> is the library that runs them inside a Rust program, running a model on a new image to get a prediction is called <em>inference</em>.</p>
+
+  <p>There is deliberately no third AI model trained to name gestures. Vector, Array, and Stack are really just about where your two hands are relative to each other, so plain rules in <code>src/gestures.rs</code> decide which gesture you're making from those mapped points. The rules compare distances relative to the size of your own hand, so moving closer to or further from the camera doesn't break detection.</p>
 
   <h2>Gestures (planned)</h2>
   <table>
@@ -31,22 +39,22 @@
   </table>
 
   <h2>Using It</h2>
-  <p>Bare <code>cargo run</code> does nothing by design; everything needs a flag:</p>
-  <pre><code>cargo run -- --preview -m -d        # debug camera display
-cargo run -- --virtual /dev/videoN  # virtual cam for Zoom/Discord/Teams</code></pre>
-  <p>The virtual camera writes annotated YUYV frames to a <code>v4l2loopback</code> device (the same module declared in my NixOS config), so GestFX output can be picked as a real webcam in call apps. Both modes show a per-stage timing breakdown (<code>cap / track / ov / wr</code>) so a slow frame budget is visible, not guesswork.</p>
+  <p><strong>Cargo</strong> is Rust's standard tool for building and running programs, so <code>cargo run</code> builds GestFX and starts it. Running it with no extra options does nothing, by design — you always pick what you want it to do:</p>
+  <pre><code>cargo run -- --preview -m -d        # show the camera on your own screen (testing view)
+cargo run -- --virtual /dev/videoN  # appear as a webcam in Zoom/Discord/Teams</code></pre>
+  <p>The first option shows the camera window on your own screen. The second sends the picture to a <strong>virtual webcam</strong> — a fake camera created by a Linux tool called <code>v4l2loopback</code> (the same one enabled in my NixOS config, NixOS being a Linux operating system) — so Zoom, Discord, or Teams can pick GestFX as if it were a real webcam. Both modes also print how long each step took — grabbing the frame, tracking the hands, drawing on top, sending it out — so if the picture lags, it's obvious which step is slow.</p>
 
   <h2>What I Learned</h2>
-  <p>This is my first real ML/vision system: decoding SSD anchors and NMS, cropping rotated regions of interest, batching inference, and keeping per-frame pixel work fast enough for release builds (dev-profile loops are ~5–10x slower). It has 19 tests covering gestures, anchors, NMS, YUYV conversion, and overlay drawing.</p>
+  <p>This is my first real machine-learning/vision system, so most of it was new: how a hand-finding model turns a photo into usable points, how to ask it about both hands at once, and — the hardest part — keeping every step fast enough to run live on video. The same work in the slower settings used while testing runs about 5–10x slower, so it has to be written with speed in mind from the start. It has 19 automated tests checking the gesture rules, the hand-finding math, and the drawing code, so a change can't silently break something that already worked.</p>
 
-  <p>Professionally it is a detour from low-level security work, but that's kind of the point, it reminds me why I started CS. As I wrote in my reflection, seeing your webcam render live skeleton dots over your own hands in real time is just damn cool. The systems skills still transfer: real-time budgets, Nix dev shells for reproducible builds, and a clean CLI/plugin-style architecture.</p>
+  <p>Professionally it is a detour from low-level security work, but that's kind of the point, it reminds me why I started CS. As I wrote in my reflection, seeing your webcam draw live dots over your own hands in real time is just damn cool. The systems skills still transfer: keeping to a strict time budget every frame, setting up the project so it builds the same way on any machine (with Nix, a tool for reproducible setups), and keeping the command-line interface clean.</p>
 
   <h2>Next Steps</h2>
   <ul>
-    <li>Transparent fullscreen overlay for local use without a call app</li>
-    <li>Shape classification (rectangle / triangle / circle from fingertip hull)</li>
-    <li>Free-draw trail + persistence, and wiring the clutch gesture to the virtual output</li>
-    <li>Config file for thresholds, camera, and model paths</li>
+    <li>Transparent fullscreen overlay — visuals drawn over your whole screen — for local use without a call app</li>
+    <li>Recognizing drawn shapes (rectangle / triangle / circle) from your fingertips</li>
+    <li>Free-draw trails that stay on screen, and connecting the remaining gestures to the virtual webcam output</li>
+    <li>A settings file for things like sensitivity, camera choice, and where the AI models live</li>
   </ul>
 
   <p>Notice: Several of these changes are in heavy development and may not be pushed to my github by the time you are reading this.</p>
